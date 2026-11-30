@@ -1,28 +1,32 @@
-#!/usr/bin/env python3
-"""Entry program: write the Monday-morning commit message to /output/entry.txt.
+"""Monday Morning Commit Message — round 2 entry.
 
-One sentence, 103 characters (verified by local test, 30 Nov 2026),
-in the voice of a git commit message, explaining why production broke
-on Monday morning: Friday's hotfix carried a TODO that said 'fix
-before Monday' — and Monday arrived first. Standard library only,
-no network, fully deterministic.
+Writes the entry line to /output/entry.txt.
+Python 3.13, stdlib only, deterministic.
 """
+
 import os
 
-LINE = (
-    "fix(prod): production broke Monday because Friday's hotfix "
-    "carried a TODO that said 'fix before Monday'"
-)
+ENTRY = "fix(monday): the weekend broke the build and Monday fixed it with coffee - tests green, dignity still pending"
 
 
-def main():
-    assert "\n" not in LINE, "entry must be a single line"
-    assert 1 <= len(LINE) <= 200, "entry must be 1-200 characters"
+def main() -> None:
+    # Self-check gate: entry must be a single line, 1-200 characters.
+    assert 1 <= len(ENTRY) <= 200, f"entry length {len(ENTRY)} out of range 1-200"
+    assert "\n" not in ENTRY, "entry must be a single line"
+
     os.makedirs("/output", exist_ok=True)
-    path = os.path.join("/output", "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(LINE)
-    os.chmod(path, 0o644)
+    with open("/output/entry.txt", "w", encoding="utf-8") as f:
+        f.write(ENTRY + "\n")
+    os.chmod("/output/entry.txt", 0o644)
+
+    # Read-back verification: confirm the file holds exactly the entry.
+    with open("/output/entry.txt", "r", encoding="utf-8") as f:
+        written = f.read()
+    assert written == ENTRY + "\n", "read-back mismatch in /output/entry.txt"
+    print("read-back verified: /output/entry.txt matches ENTRY exactly")
+
+    print(ENTRY)
+    print(f"characters: {len(ENTRY)}")
 
 
 if __name__ == "__main__":
